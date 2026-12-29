@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="index,follow">
+<meta name="description" content="从一首歌读到一段故事。查找莲之空的歌曲、唱片、成员和演出，阅读人物与世界观长文。爱好者整理的非官方资料。">
+<title>大厅 · 莲之空档案馆</title>
+<link rel="icon" href="assets/crest.png">
+</head>
+<body>
+<div id="waiting" hidden style="text-align:center;margin:36vh auto 0;font:16px/2 'Microsoft YaHei',sans-serif;color:#185d52">
+  <img src="assets/crest.png" width="58" height="58" alt="">
+  <div role="status">正在打开莲之空档案馆…</div>
+  <button type="button" hidden style="font:inherit;background:#185d52;color:white;border:0;border-radius:30px;padding:4px 28px;cursor:pointer">重新加载</button>
+</div>
+<noscript>请在浏览器中启用 JavaScript 后打开莲之空档案馆。</noscript>
+<script>
+// The default URL, bookmarks and the inner frames all resolve beside this file.
+// Classic scripts also allow a direct double-click preview without a web server.
+;(() => {
+  'use strict'
+  const view=new URLSearchParams(location.search).get('view')
+  const reading=['oracle','names','bloom'].includes(view)
+  const bundle=reading?view:['reference','details'].includes(view)?'reference':'home'
+  const waiting=document.getElementById('waiting')
+  const timer=setTimeout(()=>{waiting.hidden=false},600)
+  if(bundle==='home'&&['','#lobby','#spring'].includes(location.hash)){
+    for(const id of ['10314190','10315081']){
+      const link=document.createElement('link')
+      link.rel='preload';link.as='image';link.href='assets/'+id+'.webp';document.head.append(link)
+    }
+  }
+  function script(name){
+    return new Promise((resolve,reject)=>{
+      const node=document.createElement('script')
+      node.src='assets/'+name+'.js'+(location.protocol==='file:'?'':'?v=587004469168')
+      node.onload=resolve
+      node.onerror=()=>reject(new Error('无法加载 '+name))
+      document.head.append(node)
+    })
+  }
+  Promise.all([script(bundle),reading?null:script('catalog'),location.protocol==='file:'?script('local-crest'):null]).then(()=>{
+    clearTimeout(timer)
+    window.openArchivePage()
+    waiting.remove()
+  }).catch(error=>{
+    clearTimeout(timer)
+    console.error(error)
+    waiting.hidden=false
+    waiting.querySelector('div').textContent='馆藏加载失败。请检查网络或预览文件是否完整。'
+    const retry=waiting.querySelector('button')
+    retry.hidden=false
+    retry.onclick=()=>location.reload()
+  })
+})()
+</script>
+</body>
+</html>
