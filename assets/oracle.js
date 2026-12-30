@@ -372,7 +372,7 @@ document.head.appendChild(document.createElement("style")).textContent="#memberP
     s657:[direct,pending], s662:[support], s667:[secondary], s672:[secondary],
     s684:[secondary], s715:[direct,analysis], s720:[direct,pending], s732:[pending],
     s739:[support,secondary], s740:[secondary], s743:[secondary], s752:[support,secondary],
-    s787:[support,secondary], s806:[secondary], s835:[secondary,analysis], s854:[secondary],
+    s787:[support,secondary], s835:[secondary,analysis], s854:[secondary],
     s883:[direct,support], s889:[support]
   }
   function sceneEvidence(id){
@@ -382,6 +382,7 @@ document.head.appendChild(document.createElement("style")).textContent="#memberP
     const story=s.story
     if(!story?.text) return s.source&&['一般翻唱','系列翻唱','配信翻唱'].includes(s.kind)?[secondary]:[pending]
     const cue=uncertain(story.text)
+    if(s.id==='s806'&&story.type==='卡片语音') return [direct]
     if(story.refs?.length) return merge(sceneEvidence(s.id),cue)
     if(story.type==='发行资料'){
       if(s.id==='s868') return [support,secondary,pending]
@@ -401,6 +402,7 @@ document.head.appendChild(document.createElement("style")).textContent="#memberP
   function credit(row,work){
     if(!row?.role||row.role.endsWith('待考')) return [pending]
     if(uncertain(row.role)) return [secondary,pending]
+    if(work?.id==='s806'&&row.role==='作词'&&row.people==='G') return [direct]
     if(work?.story?.refs?.length){
       if(roleProof.has(work.id+'/'+row.role+'/'+row.people)) return [direct]
       if(['s662','s889'].includes(work.id)) return [support]
@@ -410,6 +412,7 @@ document.head.appendChild(document.createElement("style")).textContent="#memberP
   const voice=entry=>/另核日语原声|原声核对/.test(entry.method||entry.basis||'')
   function wm(n){
     if(n.notes?.length) return classify('wm',n.notes)
+    if(n.heard&&n.start!=null&&n.end>n.start) return [direct]
     if(!n.mode) return [pending]
     if(n.mode==='原声核对'&&n.text?.includes('推定为')) return [analysis,pending]
     if((n.mode==='音乐盒'||n.mode==='原声核对')&&voice(n)) return [direct]
@@ -454,7 +457,9 @@ document.head.appendChild(document.createElement("style")).textContent="#memberP
       case 'song': return song(r)
       case 'cards':
         // 特训语音的索引可以佐证卡片存在。故事是转述，不能凭有播放按钮升级。
-        if(r.stories?.length) return merge(secondary,...r.stories.map(x=>uncertain(x.text)))
+        if(r.noVoice) return [secondary]
+        if(r.stories?.length) return merge(...r.stories.map(x=>classify('cards',x)))
+        if(r.evidence&&r.basis) return [r.evidence]
         if(r.stage&&r.text) return merge(secondary,uncertain(r.text))
         return r.id&&r.song?[support]:[pending]
       case 'heritage':
